@@ -1,18 +1,20 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Upload, Download, Wallet, Plus } from "lucide-react";
+import { Upload, Download, Wallet, Plus, Calendar } from "lucide-react";
 import BudgetOverview from "@/components/budget-overview";
 import CategorySection from "@/components/category-section";
 import QuickAddModal from "@/components/quick-add-modal";
 import ImportModal from "@/components/import-modal";
+import BudgetPeriodModal from "@/components/budget-period-modal";
 import type { BudgetPeriod } from "@shared/schema";
 
 export default function Budget() {
   const [selectedPeriodId, setSelectedPeriodId] = useState<string>("");
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
 
   const { data: periods, isLoading: periodsLoading } = useQuery<BudgetPeriod[]>({
     queryKey: ["/api/budget-periods"],
@@ -86,6 +88,14 @@ export default function Budget() {
                     ))}
                   </SelectContent>
                 </Select>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsPeriodModalOpen(true)}
+                  title="Create New Period"
+                >
+                  <Calendar className="h-4 w-4" />
+                </Button>
               </div>
               
               {/* Import/Export Actions */}
@@ -120,7 +130,15 @@ export default function Budget() {
           </>
         ) : (
           <div className="text-center py-12">
-            <p className="text-gray-600">No budget periods found. Create one to get started.</p>
+            <div className="max-w-md mx-auto">
+              <Wallet className="mx-auto h-16 w-16 text-gray-400 mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No Budget Periods</h3>
+              <p className="text-gray-600 mb-6">Create your first budget period to start tracking your finances.</p>
+              <Button onClick={() => setIsPeriodModalOpen(true)}>
+                <Calendar className="mr-2 h-4 w-4" />
+                Create Budget Period
+              </Button>
+            </div>
           </div>
         )}
 
@@ -151,6 +169,11 @@ export default function Budget() {
           />
         </>
       )}
+      
+      <BudgetPeriodModal
+        isOpen={isPeriodModalOpen}
+        onClose={() => setIsPeriodModalOpen(false)}
+      />
     </div>
   );
 }

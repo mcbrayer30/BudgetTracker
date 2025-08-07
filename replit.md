@@ -4,6 +4,15 @@
 
 Budget Tracker Pro is a comprehensive personal finance management application built as a full-stack web application. The system allows users to create and manage budget periods, categorize income and expenses, track spending across multiple paycheck periods, and import/export financial data via CSV files. The application provides detailed financial summaries and analytics to help users monitor their financial health and make informed budgeting decisions.
 
+## Recent Changes (February 2025)
+
+- ✅ Enhanced CSV import system with preview functionality and smart category matching
+- ✅ Added comprehensive budget item editing with paycheck-period breakdown
+- ✅ Implemented budget period creation modal for managing multiple time periods
+- ✅ Added sample data population to demonstrate app functionality
+- ✅ Improved category section with auto-expansion of populated categories
+- ✅ Enhanced UI with paycheck date displays and improved visual hierarchy
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

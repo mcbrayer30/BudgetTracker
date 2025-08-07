@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,16 @@ export default function CategorySection({ periodId, period }: CategorySectionPro
   const { data: categoriesWithItems, isLoading } = useQuery<CategoryWithItems[]>({
     queryKey: ["/api/categories-with-items", periodId],
   });
+
+  // Auto-expand categories that have items
+  React.useEffect(() => {
+    if (categoriesWithItems) {
+      const categoriesWithData = categoriesWithItems
+        .filter(cat => cat.items.length > 0)
+        .map(cat => cat.id);
+      setExpandedCategories(new Set(categoriesWithData));
+    }
+  }, [categoriesWithItems]);
 
   const toggleCategory = (categoryId: string) => {
     const newExpanded = new Set(expandedCategories);
