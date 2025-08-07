@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,13 +7,18 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { BudgetPeriod, Category } from "@shared/schema";
 
 const addIncomeSchema = z.object({
   name: z.string().min(1, "Income name is required"),
+  frequency: z.enum(["weekly", "biweekly", "monthly", "custom"]),
+  totalAmount: z.string().min(1, "Amount is required"),
+  payWeek: z.string().optional(), // For monthly: which week of the month
   amounts: z.array(z.string()).length(4),
 });
 
@@ -39,9 +44,16 @@ export default function AddIncomeModal({ isOpen, onClose, period }: AddIncomeMod
     resolver: zodResolver(addIncomeSchema),
     defaultValues: {
       name: "",
+      frequency: "biweekly",
+      totalAmount: "",
+      payWeek: "1",
       amounts: ["0.00", "0.00", "0.00", "0.00"],
     },
   });
+
+  const frequency = form.watch("frequency");
+  const totalAmount = form.watch("totalAmount");
+  const payWeek = form.watch("payWeek");
 
   const addIncomeMutation = useMutation({
     mutationFn: async (data: AddIncomeForm) => {
@@ -93,6 +105,36 @@ export default function AddIncomeModal({ isOpen, onClose, period }: AddIncomeMod
     form.setValue("amounts", amounts);
   };
 
+  // Auto-calculate amounts based on frequency
+  const calculateAmounts = React.useCallback(() => {
+    const amount = parseFloat(totalAmount) || 0;
+    const newAmounts = ["0.00", "0.00", "0.00", "0.00"];
+
+    if (frequency === "weekly") {
+      // Each week gets the full amount
+      newAmounts.fill(amount.toFixed(2));
+    } else if (frequency === "biweekly") {
+      // Every other week gets the amount (assuming starting with week 1)
+      newAmounts[0] = amount.toFixed(2);
+      newAmounts[2] = amount.toFixed(2);
+    } else if (frequency === "monthly") {
+      // Only the selected week gets the amount
+      const weekIndex = parseInt(payWeek || "1") - 1;
+      if (weekIndex >= 0 && weekIndex < 4) {
+        newAmounts[weekIndex] = amount.toFixed(2);
+      }
+    }
+
+    form.setValue("amounts", newAmounts);
+  }, [frequency, totalAmount, payWeek, form]);
+
+  // Auto-calculate when frequency, amount, or pay week changes
+  React.useEffect(() => {
+    if (frequency !== "custom" && totalAmount) {
+      calculateAmounts();
+    }
+  }, [frequency, totalAmount, payWeek, calculateAmounts]);
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[600px]">
@@ -119,9 +161,102 @@ export default function AddIncomeModal({ isOpen, onClose, period }: AddIncomeMod
               )}
             />
 
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="frequency"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Payment Frequency</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select frequency" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="weekly">Weekly</SelectItem>
+                        <SelectItem value="biweekly">Bi-weekly</SelectItem>
+                        <SelectItem value="monthly">Monthly</SelectItem>
+                        <SelectItem value="custom">Custom</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="totalAmount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Amount per Payment</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="0.00"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {frequency === "monthly" && (
+              <FormField
+                control={form.control}
+                name="payWeek"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Which week of the month?</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select week" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="1">Week 1 ({period.paycheckDates[0]})</SelectItem>
+                        <SelectItem value="2">Week 2 ({period.paycheckDates[1]})</SelectItem>
+                        <SelectItem value="3">Week 3 ({period.paycheckDates[2]})</SelectItem>
+                        <SelectItem value="4">Week 4 ({period.paycheckDates[3]})</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
+            {frequency !== "custom" && (
+              <Card className="bg-blue-50 border-blue-200">
+                <CardContent className="p-4">
+                  <div className="text-sm text-blue-800">
+                    <strong>Preview:</strong> Based on your selection, the amounts will be distributed as:
+                  </div>
+                  <div className="grid grid-cols-4 gap-2 mt-2 text-xs">
+                    {period.paycheckDates.map((date, index) => (
+                      <div key={index} className="text-center">
+                        <div className="text-gray-600">{date}</div>
+                        <div className="font-medium">${form.watch("amounts")[index]}</div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             <div>
               <Label className="text-sm font-medium mb-3 block">
                 Income Amounts by Paycheck Period
+                {frequency === "custom" && (
+                  <span className="text-gray-500 ml-2">(Manual Entry)</span>
+                )}
               </Label>
               <div className="grid grid-cols-4 gap-4">
                 {period.paycheckDates.map((date, index) => (
@@ -136,6 +271,7 @@ export default function AddIncomeModal({ isOpen, onClose, period }: AddIncomeMod
                       placeholder="0.00"
                       value={form.watch("amounts")[index]}
                       onChange={(e) => handleAmountChange(index, e.target.value)}
+                      disabled={frequency !== "custom"}
                     />
                   </div>
                 ))}
