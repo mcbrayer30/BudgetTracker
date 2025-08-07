@@ -4,14 +4,18 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Edit, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { CategoryWithItems } from "@shared/schema";
+import EditItemModal from "@/components/edit-item-modal";
+import type { CategoryWithItems, BudgetItem, BudgetPeriod } from "@shared/schema";
 
 interface CategorySectionProps {
   periodId: string;
+  period: BudgetPeriod;
 }
 
-export default function CategorySection({ periodId }: CategorySectionProps) {
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(["income"]));
+export default function CategorySection({ periodId, period }: CategorySectionProps) {
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+  const [editingItem, setEditingItem] = useState<BudgetItem | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const { data: categoriesWithItems, isLoading } = useQuery<CategoryWithItems[]>({
     queryKey: ["/api/categories-with-items", periodId],
@@ -42,6 +46,16 @@ export default function CategorySection({ periodId }: CategorySectionProps) {
     return category.items.reduce((total, item) => {
       return total + item.amounts.reduce((sum, amount) => sum + parseFloat(amount), 0);
     }, 0);
+  };
+
+  const handleEditItem = (item: BudgetItem) => {
+    setEditingItem(item);
+    setIsEditModalOpen(true);
+  };
+
+  const handleCloseEditModal = () => {
+    setEditingItem(null);
+    setIsEditModalOpen(false);
   };
 
   if (isLoading) {
@@ -127,12 +141,12 @@ export default function CategorySection({ periodId }: CategorySectionProps) {
                           <div className="flex items-center space-x-8 font-mono text-sm">
                             {item.amounts.map((amount, index) => (
                               <div key={index} className="text-center min-w-16">
-                                <div className="text-gray-600">{/* Paycheck date would go here */}</div>
+                                <div className="text-gray-600 text-xs">{period.paycheckDates[index]}</div>
                                 <div className="font-medium">{formatCurrency(parseFloat(amount))}</div>
                               </div>
                             ))}
                             <div className="text-center min-w-20">
-                              <div className="text-gray-600">Total</div>
+                              <div className="text-gray-600 text-xs">Total</div>
                               <div 
                                 className="font-bold"
                                 style={{ color: category.color }}
@@ -140,7 +154,11 @@ export default function CategorySection({ periodId }: CategorySectionProps) {
                                 {formatCurrency(itemTotal)}
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm">
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={() => handleEditItem(item)}
+                            >
                               <Edit className="h-4 w-4" />
                             </Button>
                           </div>
@@ -166,6 +184,13 @@ export default function CategorySection({ periodId }: CategorySectionProps) {
           </Card>
         );
       })}
+      
+      <EditItemModal
+        isOpen={isEditModalOpen}
+        onClose={handleCloseEditModal}
+        item={editingItem}
+        period={period}
+      />
     </div>
   );
 }

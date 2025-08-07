@@ -116,7 +116,7 @@ export default function Budget() {
         {selectedPeriod ? (
           <>
             <BudgetOverview period={selectedPeriod} />
-            <CategorySection periodId={selectedPeriod.id} />
+            <CategorySection periodId={selectedPeriod.id} period={selectedPeriod} />
           </>
         ) : (
           <div className="text-center py-12">

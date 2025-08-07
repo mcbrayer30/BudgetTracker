@@ -77,6 +77,60 @@ export class MemStorage implements IStorage {
       id: periodId,
       createdAt: new Date(),
     });
+
+    // Add some sample budget items to demonstrate functionality
+    const incomeCategory = Array.from(this.categories.values()).find(cat => cat.name === "Income");
+    const housingCategory = Array.from(this.categories.values()).find(cat => cat.name === "Housing");
+    const foodCategory = Array.from(this.categories.values()).find(cat => cat.name === "Food");
+    const transportationCategory = Array.from(this.categories.values()).find(cat => cat.name === "Transportation");
+
+    if (incomeCategory) {
+      this.budgetItems.set(randomUUID(), {
+        id: randomUUID(),
+        periodId,
+        categoryId: incomeCategory.id,
+        name: "David's Salary",
+        amounts: ["1200.00", "1200.00", "1200.00", "1200.00"],
+      });
+      
+      this.budgetItems.set(randomUUID(), {
+        id: randomUUID(),
+        periodId,
+        categoryId: incomeCategory.id,
+        name: "Brandi's Income",
+        amounts: ["800.00", "0.00", "800.00", "0.00"],
+      });
+    }
+
+    if (housingCategory) {
+      this.budgetItems.set(randomUUID(), {
+        id: randomUUID(),
+        periodId,
+        categoryId: housingCategory.id,
+        name: "Rent",
+        amounts: ["600.00", "0.00", "0.00", "0.00"],
+      });
+    }
+
+    if (foodCategory) {
+      this.budgetItems.set(randomUUID(), {
+        id: randomUUID(),
+        periodId,
+        categoryId: foodCategory.id,
+        name: "Groceries",
+        amounts: ["150.00", "150.00", "150.00", "150.00"],
+      });
+    }
+
+    if (transportationCategory) {
+      this.budgetItems.set(randomUUID(), {
+        id: randomUUID(),
+        periodId,
+        categoryId: transportationCategory.id,
+        name: "Gas",
+        amounts: ["80.00", "80.00", "80.00", "80.00"],
+      });
+    }
   }
 
   // Budget Periods
