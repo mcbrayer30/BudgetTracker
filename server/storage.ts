@@ -85,16 +85,18 @@ export class MemStorage implements IStorage {
     const transportationCategory = Array.from(this.categories.values()).find(cat => cat.name === "Transportation");
 
     if (incomeCategory) {
-      this.budgetItems.set(randomUUID(), {
-        id: randomUUID(),
+      const salaryId = randomUUID();
+      this.budgetItems.set(salaryId, {
+        id: salaryId,
         periodId,
         categoryId: incomeCategory.id,
         name: "David's Salary",
         amounts: ["1200.00", "1200.00", "1200.00", "1200.00"],
       });
       
-      this.budgetItems.set(randomUUID(), {
-        id: randomUUID(),
+      const brandiIncomeId = randomUUID();
+      this.budgetItems.set(brandiIncomeId, {
+        id: brandiIncomeId,
         periodId,
         categoryId: incomeCategory.id,
         name: "Brandi's Income",
@@ -103,8 +105,9 @@ export class MemStorage implements IStorage {
     }
 
     if (housingCategory) {
-      this.budgetItems.set(randomUUID(), {
-        id: randomUUID(),
+      const rentId = randomUUID();
+      this.budgetItems.set(rentId, {
+        id: rentId,
         periodId,
         categoryId: housingCategory.id,
         name: "Rent",
@@ -113,8 +116,9 @@ export class MemStorage implements IStorage {
     }
 
     if (foodCategory) {
-      this.budgetItems.set(randomUUID(), {
-        id: randomUUID(),
+      const groceriesId = randomUUID();
+      this.budgetItems.set(groceriesId, {
+        id: groceriesId,
         periodId,
         categoryId: foodCategory.id,
         name: "Groceries",
@@ -123,8 +127,9 @@ export class MemStorage implements IStorage {
     }
 
     if (transportationCategory) {
-      this.budgetItems.set(randomUUID(), {
-        id: randomUUID(),
+      const gasId = randomUUID();
+      this.budgetItems.set(gasId, {
+        id: gasId,
         periodId,
         categoryId: transportationCategory.id,
         name: "Gas",
@@ -232,11 +237,17 @@ export class MemStorage implements IStorage {
   }
 
   async updateBudgetItem(id: string, item: Partial<InsertBudgetItem>): Promise<BudgetItem | undefined> {
+    console.log(`Storage: Looking for budget item ${id}`);
+    console.log(`Available items:`, Array.from(this.budgetItems.keys()));
     const existing = this.budgetItems.get(id);
-    if (!existing) return undefined;
+    if (!existing) {
+      console.log(`Storage: Budget item ${id} not found`);
+      return undefined;
+    }
     
     const updated = { ...existing, ...item };
     this.budgetItems.set(id, updated);
+    console.log(`Storage: Updated budget item ${id}:`, updated);
     return updated;
   }
 
