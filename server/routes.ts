@@ -128,17 +128,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/budget-items/:id", async (req, res) => {
     try {
-      console.log(`Updating budget item ${req.params.id}:`, req.body);
       const data = insertBudgetItemSchema.partial().parse(req.body);
       const item = await storage.updateBudgetItem(req.params.id, data);
       if (!item) {
-        console.log(`Budget item ${req.params.id} not found`);
         return res.status(404).json({ message: "Budget item not found" });
       }
-      console.log(`Successfully updated item:`, item);
       res.json(item);
     } catch (error) {
-      console.error("Update budget item error:", error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid data", errors: error.errors });
       }
@@ -148,16 +144,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/budget-items/:id", async (req, res) => {
     try {
-      console.log(`Deleting budget item ${req.params.id}`);
       const success = await storage.deleteBudgetItem(req.params.id);
       if (!success) {
-        console.log(`Budget item ${req.params.id} not found for deletion`);
         return res.status(404).json({ message: "Budget item not found" });
       }
-      console.log(`Successfully deleted item ${req.params.id}`);
       res.status(204).send();
     } catch (error) {
-      console.error("Delete budget item error:", error);
       res.status(500).json({ message: "Failed to delete budget item" });
     }
   });

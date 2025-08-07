@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Edit, Plus } from "lucide-react";
+import { ChevronDown, Edit, Plus, DollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
 import EditItemModal from "@/components/edit-item-modal";
+import AddIncomeModal from "@/components/add-income-modal";
 import type { CategoryWithItems, BudgetItem, BudgetPeriod } from "@shared/schema";
 
 interface CategorySectionProps {
@@ -16,6 +17,7 @@ export default function CategorySection({ periodId, period }: CategorySectionPro
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const [editingItem, setEditingItem] = useState<BudgetItem | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddIncomeOpen, setIsAddIncomeOpen] = useState(false);
 
   const { data: categoriesWithItems, isLoading } = useQuery<CategoryWithItems[]>({
     queryKey: ["/api/categories-with-items", periodId],
@@ -181,13 +183,24 @@ export default function CategorySection({ periodId, period }: CategorySectionPro
                     </div>
                   )}
                   
-                  <Button 
-                    variant="ghost" 
-                    className="mt-4 text-primary hover:text-blue-700"
-                  >
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add {category.name} Item
-                  </Button>
+                  {category.type === "income" ? (
+                    <Button 
+                      variant="ghost" 
+                      className="mt-4 text-primary hover:text-blue-700"
+                      onClick={() => setIsAddIncomeOpen(true)}
+                    >
+                      <DollarSign className="mr-2 h-4 w-4" />
+                      Add Income
+                    </Button>
+                  ) : (
+                    <Button 
+                      variant="ghost" 
+                      className="mt-4 text-primary hover:text-blue-700"
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Add {category.name} Item
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             )}
@@ -199,6 +212,12 @@ export default function CategorySection({ periodId, period }: CategorySectionPro
         isOpen={isEditModalOpen}
         onClose={handleCloseEditModal}
         item={editingItem}
+        period={period}
+      />
+      
+      <AddIncomeModal
+        isOpen={isAddIncomeOpen}
+        onClose={() => setIsAddIncomeOpen(false)}
         period={period}
       />
     </div>

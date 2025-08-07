@@ -237,17 +237,11 @@ export class MemStorage implements IStorage {
   }
 
   async updateBudgetItem(id: string, item: Partial<InsertBudgetItem>): Promise<BudgetItem | undefined> {
-    console.log(`Storage: Looking for budget item ${id}`);
-    console.log(`Available items:`, Array.from(this.budgetItems.keys()));
     const existing = this.budgetItems.get(id);
-    if (!existing) {
-      console.log(`Storage: Budget item ${id} not found`);
-      return undefined;
-    }
+    if (!existing) return undefined;
     
     const updated = { ...existing, ...item };
     this.budgetItems.set(id, updated);
-    console.log(`Storage: Updated budget item ${id}:`, updated);
     return updated;
   }
 

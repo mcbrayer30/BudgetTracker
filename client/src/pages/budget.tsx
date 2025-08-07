@@ -2,9 +2,11 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Upload, Download, Wallet, Plus, Calendar } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Upload, Download, Wallet, Plus, Calendar, Grid3X3, BarChart3 } from "lucide-react";
 import BudgetOverview from "@/components/budget-overview";
 import CategorySection from "@/components/category-section";
+import WeeklyBreakdown from "@/components/weekly-breakdown";
 import QuickAddModal from "@/components/quick-add-modal";
 import ImportModal from "@/components/import-modal";
 import BudgetPeriodModal from "@/components/budget-period-modal";
@@ -126,7 +128,27 @@ export default function Budget() {
         {selectedPeriod ? (
           <>
             <BudgetOverview period={selectedPeriod} />
-            <CategorySection periodId={selectedPeriod.id} period={selectedPeriod} />
+            
+            <Tabs defaultValue="categories" className="mt-8">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="categories" className="flex items-center gap-2">
+                  <Grid3X3 className="h-4 w-4" />
+                  Category View
+                </TabsTrigger>
+                <TabsTrigger value="weekly" className="flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4" />
+                  Weekly Breakdown
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="categories" className="mt-6">
+                <CategorySection periodId={selectedPeriod.id} period={selectedPeriod} />
+              </TabsContent>
+              
+              <TabsContent value="weekly" className="mt-6">
+                <WeeklyBreakdown period={selectedPeriod} />
+              </TabsContent>
+            </Tabs>
           </>
         ) : (
           <div className="text-center py-12">
